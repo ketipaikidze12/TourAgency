@@ -1,0 +1,110 @@
+using Microsoft.EntityFrameworkCore;
+using TourAgency.Entities;
+
+namespace TourAgency.Tests;
+
+public class HotelRepositoryTest : Tests
+{
+    [Test]
+    
+    public void GetById_ExistingHotel_ReturnsHotel()
+    {
+        // Arrange
+        var expected = DbContext.Hotels.First();
+
+        // Act
+        var actual = UnitOfWork.HotelRepository.GetById(expected.HotelId);
+
+        // Assert
+        Assert.That(actual, Is.Not.Null);
+        Assert.That(actual.HotelId, Is.EqualTo(expected.HotelId));
+        Assert.That(actual.HotelName, Is.EqualTo(expected.HotelName));
+    }
+    
+    [Test]
+    public void GetById_NonExistingHotel_ThrowsKeyNotFoundException()
+    {
+        // Arrange
+        var nonExistingId = -1;
+
+        // Act & Assert
+        Assert.Throws<KeyNotFoundException>(() =>
+            UnitOfWork.HotelRepository.GetById(nonExistingId));
+    }
+    
+    [Test]
+    public void GetAll_HotelExist_ReturnsAllHotels()
+    {
+        // Arrange
+        var expected = DbContext.Hotels.ToList();
+
+        // Act
+        var actual = UnitOfWork.HotelRepository.GetAll().ToList();
+
+        // Assert
+        Assert.That(actual, Is.Not.Null);
+        Assert.That(actual.Count, Is.EqualTo(expected.Count));
+        Assert.That(actual.Select(h => h.HotelId),
+            Is.EquivalentTo(expected.Select(h => h.HotelId)));
+    }
+    
+    [Test]
+    public void Add_AddsHotel()
+    {
+        // Arrange
+        var hotel = new Hotel
+        {
+            HotelName = "New Hotel"
+        };
+
+        // Act
+        UnitOfWork.HotelRepository.Insert(hotel);
+        UnitOfWork.SaveChanges();
+
+        // Assert
+        var actual = DbContext.Hotels
+            .FirstOrDefault(h => h.HotelName == "New Hotel");
+
+        Assert.That(actual, Is.Not.Null);
+        Assert.That(actual.HotelName, Is.EqualTo(hotel.HotelName));
+    }
+    
+    [Test]
+    public void Update_UpdatesHotel()
+    {
+        // Arrange
+        var expected = DbContext.Hotels.First();
+
+        expected.HotelName = "Updated Hotel";
+
+        // Act
+        UnitOfWork.HotelRepository.Update(expected);
+        UnitOfWork.SaveChanges();
+
+        // Assert
+        var actual = DbContext.Hotels
+            .FirstOrDefault(h => h.HotelId == expected.HotelId);
+
+        Assert.That(actual, Is.Not.Null);
+        Assert.That(actual.HotelId, Is.EqualTo(expected.HotelId));
+        Assert.That(actual.HotelName, Is.EqualTo("Updated Hotel"));
+    }
+    
+    [Test]
+    public void Delete_DeletesHotel()
+    {
+        // Arrange
+        var expected = DbContext.Hotels.First();
+        var hotelId = expected.HotelId;
+
+        // Act
+        UnitOfWork.HotelRepository.Delete(hotelId);
+        UnitOfWork.SaveChanges();
+
+        // Assert
+        var actual = DbContext.Hotels.AsNoTracking()
+            .First(h => h.HotelId == hotelId);
+
+        Assert.That(actual.IsActive, Is.False);
+    }
+}
