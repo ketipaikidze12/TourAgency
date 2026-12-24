@@ -3,14 +3,14 @@ using TourAgency.Entities;
 
 namespace TourAgency.Tests;
 
-public class CountryRepositoryTest : Tests
+public class CountryRepositoryTests : TourAgencyTestBase
 {
     [Test]
     
     public void GetById_ExistingCountry_ReturnsCountry()
     {
         // Arrange
-        var expected = DbContext.Country.First();
+        var expected = DbContext.Countries.First();
 
         // Act
         var actual = UnitOfWork.CountryRepository.GetById(expected.CountryId);
@@ -36,7 +36,7 @@ public class CountryRepositoryTest : Tests
     public void GetAll_CountriesExist_ReturnsAllCountries()
     {
         // Arrange
-        var expected = DbContext.Country.ToList();
+        var expected = DbContext.Countries.ToList();
 
         // Act
         var actual = UnitOfWork.CountryRepository.GetAll().ToList();
@@ -62,18 +62,26 @@ public class CountryRepositoryTest : Tests
         UnitOfWork.SaveChanges();
 
         // Assert
-        var actual = DbContext.Country
+        var actual = DbContext.Countries
             .FirstOrDefault(c => c.CountryName == "Japan");
 
         Assert.That(actual, Is.Not.Null);
         Assert.That(actual.CountryName, Is.EqualTo(country.CountryName));
     }
-    
+
+    [Test]
+    public void Add_NullCountry_ThrowsArgumentNullException()
+    {
+        // Act & Assert
+        Assert.Throws<ArgumentNullException>(() =>
+            UnitOfWork.CountryRepository.Insert(null!));
+    }
+
     [Test]
     public void Update_UpdatesCountry()
     {
         // Arrange
-        var expected = DbContext.Country.First();
+        var expected = DbContext.Countries.First();
 
         expected.CountryName = "Updated Country";
 
@@ -82,7 +90,7 @@ public class CountryRepositoryTest : Tests
         UnitOfWork.SaveChanges();
 
         // Assert
-        var actual = DbContext.Country
+        var actual = DbContext.Countries
             .FirstOrDefault(c => c.CountryId == expected.CountryId);
 
         Assert.That(actual, Is.Not.Null);
@@ -91,10 +99,18 @@ public class CountryRepositoryTest : Tests
     }
     
     [Test]
+    public void Update_NullCountry_ThrowsArgumentNullException()
+    {
+        // Act & Assert
+        Assert.Throws<ArgumentNullException>(() =>
+            UnitOfWork.CountryRepository.Update(null!));
+    }
+    
+    [Test]
     public void Delete_DeletesCountry()
     {
         // Arrange
-        var expected = DbContext.Country.First();
+        var expected = DbContext.Countries.First();
         var countryId = expected.CountryId;
 
         // Act
@@ -102,9 +118,21 @@ public class CountryRepositoryTest : Tests
         UnitOfWork.SaveChanges();
 
         // Assert
-        var actual = DbContext.Country.AsNoTracking()
+        var actual = DbContext.Countries.AsNoTracking()
             .First(c => c.CountryId == countryId);
 
         Assert.That(actual.IsActive, Is.False);
     }
+    
+    [Test]
+    public void Delete_NonExistingCountry_ThrowsKeyNotFoundException()
+    {
+        // Arrange
+        const int nonExistingId = -1;
+
+        // Act & Assert
+        Assert.Throws<KeyNotFoundException>(() =>
+            UnitOfWork.CountryRepository.Delete(nonExistingId));
+    }
+
 }

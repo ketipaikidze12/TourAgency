@@ -48,7 +48,7 @@ namespace TourAgency.Repositories.Migrations
 
                     b.HasIndex("CountryId");
 
-                    b.ToTable("City");
+                    b.ToTable("Cities");
                 });
 
             modelBuilder.Entity("TourAgency.Entities.Country", b =>
@@ -72,7 +72,7 @@ namespace TourAgency.Repositories.Migrations
 
                     b.HasKey("CountryId");
 
-                    b.ToTable("Country");
+                    b.ToTable("Countries");
                 });
 
             modelBuilder.Entity("TourAgency.Entities.ExtraService", b =>
@@ -207,7 +207,7 @@ namespace TourAgency.Repositories.Migrations
                     b.HasIndex("TourCode")
                         .IsUnique();
 
-                    b.ToTable("Tour");
+                    b.ToTable("Tours");
                 });
 
             modelBuilder.Entity("TourAgency.Entities.TourCity", b =>
@@ -237,7 +237,7 @@ namespace TourAgency.Repositories.Migrations
                     b.HasIndex("TourId", "VisitOrder")
                         .IsUnique();
 
-                    b.ToTable("TourCity");
+                    b.ToTable("TourCities");
                 });
 
             modelBuilder.Entity("TourAgency.Entities.Tourist", b =>
@@ -280,7 +280,7 @@ namespace TourAgency.Repositories.Migrations
                     b.HasIndex("PersonalNumber")
                         .IsUnique();
 
-                    b.ToTable("Tourist", t =>
+                    b.ToTable("Tourists", t =>
                         {
                             t.HasCheckConstraint("CK_Tourist_PersonalNumber", "LEN(PersonalNumber) = 11");
                         });

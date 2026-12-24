@@ -3,7 +3,7 @@ using TourAgency.Entities;
 
 namespace TourAgency.Tests;
 
-public class HotelRepositoryTest : Tests
+public class HotelRepositoryTests : TourAgencyTestBase
 {
     [Test]
     
@@ -54,7 +54,9 @@ public class HotelRepositoryTest : Tests
         // Arrange
         var hotel = new Hotel
         {
-            HotelName = "New Hotel"
+            HotelName = "New Hotel",
+            Rating = 3,
+            CityId = 2
         };
 
         // Act
@@ -67,6 +69,14 @@ public class HotelRepositoryTest : Tests
 
         Assert.That(actual, Is.Not.Null);
         Assert.That(actual.HotelName, Is.EqualTo(hotel.HotelName));
+    }
+    
+    [Test]
+    public void Add_NullHotel_ThrowsArgumentNullException()
+    {
+        // Act & Assert
+        Assert.Throws<ArgumentNullException>(() =>
+            UnitOfWork.HotelRepository.Insert(null!));
     }
     
     [Test]
@@ -91,6 +101,14 @@ public class HotelRepositoryTest : Tests
     }
     
     [Test]
+    public void Update_NullHotel_ThrowsArgumentNullException()
+    {
+        // Act & Assert
+        Assert.Throws<ArgumentNullException>(() =>
+            UnitOfWork.HotelRepository.Update(null!));
+    }
+    
+    [Test]
     public void Delete_DeletesHotel()
     {
         // Arrange
@@ -106,5 +124,16 @@ public class HotelRepositoryTest : Tests
             .First(h => h.HotelId == hotelId);
 
         Assert.That(actual.IsActive, Is.False);
+    }
+    
+    [Test]
+    public void Delete_NonExistingHotel_ThrowsKeyNotFoundException()
+    {
+        // Arrange
+        const int nonExistingId = -1;
+
+        // Act & Assert
+        Assert.Throws<KeyNotFoundException>(() =>
+            UnitOfWork.HotelRepository.Delete(nonExistingId));
     }
 }

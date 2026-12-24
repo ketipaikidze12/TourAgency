@@ -3,14 +3,14 @@ using TourAgency.Entities;
 
 namespace TourAgency.Tests;
 
-public class TourRepositoryTest : Tests
+public class TourRepositoryTests : TourAgencyTestBase
 {
     [Test]
     
     public void GetById_ExistingTour_ReturnsTour()
     {
         // Arrange
-        var expected = DbContext.Tour.First();
+        var expected = DbContext.Tours.First();
 
         // Act
         var actual = UnitOfWork.TourRepository.GetById(expected.TourId);
@@ -36,7 +36,7 @@ public class TourRepositoryTest : Tests
     public void GetAll_TourExist_ReturnsAllTour()
     {
         // Arrange
-        var expected = DbContext.Tour.ToList();
+        var expected = DbContext.Tours.ToList();
 
         // Act
         var actual = UnitOfWork.TourRepository.GetAll().ToList();
@@ -54,7 +54,9 @@ public class TourRepositoryTest : Tests
         // Arrange
         var tour = new Tour
         {
-            TourName = "New Tour"
+            TourName = "New Tour",
+            TourCode = "678"
+            
         };
 
         // Act
@@ -62,18 +64,27 @@ public class TourRepositoryTest : Tests
         UnitOfWork.SaveChanges();
 
         // Assert
-        var actual = DbContext.Tour
+        var actual = DbContext.Tours
             .FirstOrDefault(t => t.TourName == "New Tour");
 
         Assert.That(actual, Is.Not.Null);
         Assert.That(actual.TourName, Is.EqualTo(tour.TourName));
     }
     
+    
+    [Test]
+    public void Add_NullTour_ThrowsArgumentNullException()
+    {
+        // Act & Assert
+        Assert.Throws<ArgumentNullException>(() =>
+            UnitOfWork.TourRepository.Insert(null!));
+    }
+    
     [Test]
     public void Update_UpdatesTour()
     {
         // Arrange
-        var expected = DbContext.Tour.First();
+        var expected = DbContext.Tours.First();
 
         expected.TourName = "Updated Tour";
 
@@ -82,7 +93,7 @@ public class TourRepositoryTest : Tests
         UnitOfWork.SaveChanges();
 
         // Assert
-        var actual = DbContext.Tour
+        var actual = DbContext.Tours
             .FirstOrDefault(t => t.TourId == expected.TourId);
 
         Assert.That(actual, Is.Not.Null);
@@ -91,10 +102,18 @@ public class TourRepositoryTest : Tests
     }
     
     [Test]
+    public void Update_NullTour_ThrowsArgumentNullException()
+    {
+        // Act & Assert
+        Assert.Throws<ArgumentNullException>(() =>
+            UnitOfWork.TourRepository.Update(null!));
+    }
+    
+    [Test]
     public void Delete_DeletesTour()
     {
         // Arrange
-        var expected = DbContext.Tour.First();
+        var expected = DbContext.Tours.First();
         var tourId = expected.TourId;
 
         // Act
@@ -102,9 +121,20 @@ public class TourRepositoryTest : Tests
         UnitOfWork.SaveChanges();
 
         // Assert
-        var actual = DbContext.Tour.AsNoTracking()
+        var actual = DbContext.Tours.AsNoTracking()
             .First(t => t.TourId == tourId);
 
         Assert.That(actual.IsActive, Is.False);
+    }
+    
+    [Test]
+    public void Delete_NonExistingTour_ThrowsKeyNotFoundException()
+    {
+        // Arrange
+        const int nonExistingId = -1;
+
+        // Act & Assert
+        Assert.Throws<KeyNotFoundException>(() =>
+            UnitOfWork.TourRepository.Delete(nonExistingId));
     }
 }

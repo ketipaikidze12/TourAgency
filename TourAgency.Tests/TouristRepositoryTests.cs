@@ -3,14 +3,14 @@ using TourAgency.Entities;
 
 namespace TourAgency.Tests;
 
-public class TouristRepositoryTest : Tests
+public class TouristRepositoryTests : TourAgencyTestBase
 {
     [Test]
     
     public void GetById_ExistingTourist_ReturnsTourist()
     {
         // Arrange
-        var expected = DbContext.Tourist.First();
+        var expected = DbContext.Tourists.First();
 
         // Act
         var actual = UnitOfWork.TouristRepository.GetById(expected.TouristId);
@@ -36,7 +36,7 @@ public class TouristRepositoryTest : Tests
     public void GetAll_TouristExist_ReturnsAllTourist()
     {
         // Arrange
-        var expected = DbContext.Tourist.ToList();
+        var expected = DbContext.Tourists.ToList();
 
         // Act
         var actual = UnitOfWork.TouristRepository.GetAll().ToList();
@@ -54,7 +54,10 @@ public class TouristRepositoryTest : Tests
         // Arrange
         var tourist = new Tourist
         {
-            TouristName = "New Tourist"
+            TouristName = "New Tourist",
+            TouristLastName = "Pkhakadze",
+            PersonalNumber = "56789823101",
+            PhoneNumber = "578988774"
         };
 
         // Act
@@ -62,18 +65,27 @@ public class TouristRepositoryTest : Tests
         UnitOfWork.SaveChanges();
 
         // Assert
-        var actual = DbContext.Tourist
+        var actual = DbContext.Tourists
             .FirstOrDefault(t => t.TouristName == "New Tourist");
 
         Assert.That(actual, Is.Not.Null);
         Assert.That(actual.TouristName, Is.EqualTo(tourist.TouristName));
     }
     
+    
+    [Test]
+    public void Add_NullTourist_ThrowsArgumentNullException()
+    {
+        // Act & Assert
+        Assert.Throws<ArgumentNullException>(() =>
+            UnitOfWork.TouristRepository.Insert(null!));
+    }
+    
     [Test]
     public void Update_UpdatesTourist()
     {
         // Arrange
-        var expected = DbContext.Tourist.First();
+        var expected = DbContext.Tourists.First();
 
         expected.TouristName = "Updated Tourist";
 
@@ -82,7 +94,7 @@ public class TouristRepositoryTest : Tests
         UnitOfWork.SaveChanges();
 
         // Assert
-        var actual = DbContext.Tourist
+        var actual = DbContext.Tourists
             .FirstOrDefault(t => t.TouristId == expected.TouristId);
 
         Assert.That(actual, Is.Not.Null);
@@ -91,10 +103,18 @@ public class TouristRepositoryTest : Tests
     }
     
     [Test]
+    public void Update_NullTourist_ThrowsArgumentNullException()
+    {
+        // Act & Assert
+        Assert.Throws<ArgumentNullException>(() =>
+            UnitOfWork.TouristRepository.Update(null!));
+    }
+    
+    [Test]
     public void Delete_DeletesTourist()
     {
         // Arrange
-        var expected = DbContext.Tourist.First();
+        var expected = DbContext.Tourists.First();
         var touristId = expected.TouristId;
 
         // Act
@@ -102,9 +122,20 @@ public class TouristRepositoryTest : Tests
         UnitOfWork.SaveChanges();
 
         // Assert
-        var actual = DbContext.Tourist.AsNoTracking()
+        var actual = DbContext.Tourists.AsNoTracking()
             .First(t => t.TouristId == touristId);
 
         Assert.That(actual.IsActive, Is.False);
+    }
+    
+    [Test]
+    public void Delete_NonExistingTourist_ThrowsKeyNotFoundException()
+    {
+        // Arrange
+        const int nonExistingId = -1;
+
+        // Act & Assert
+        Assert.Throws<KeyNotFoundException>(() =>
+            UnitOfWork.TouristRepository.Delete(nonExistingId));
     }
 }

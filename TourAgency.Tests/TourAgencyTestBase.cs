@@ -8,7 +8,7 @@ using ConfigurationManager = TourAgency.Configuration.ConfigurationManager;
 
 namespace TourAgency.Tests;
 
-public class Tests
+public class TourAgencyTestBase
 {
     protected TourAgencyDbContext DbContext;
     protected IUnitOfWork UnitOfWork;
@@ -34,6 +34,7 @@ public class Tests
         using var context = new TourAgencyDbContext(GetDbOptions());
         context.Database.EnsureCreated();
         var seeder = new Dbseeder(context);
+        seeder.ClearDatabase();
         seeder.SeedDatabase();
     }
     [OneTimeTearDown]

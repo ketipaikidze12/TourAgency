@@ -5,13 +5,15 @@ namespace TourAgency.Repositories;
 
 public class TourAgencyDbContext : DbContext
 {
-    public DbSet<City> City { get; set; } = null!;
-    public DbSet<Country> Country { get; set; } = null!;
+    public DbSet<City> Cities { get; set; } = null!;
+    public DbSet<Country> Countries { get; set; } = null!;
     public DbSet<Hotel> Hotels { get; set; } = null!;
-    public DbSet<Tour> Tour { get; set; } = null!;
-    public DbSet<TourCity> TourCity { get; set; } = null!;
-    public DbSet<Tourist> Tourist { get; set; } = null!;
+    public DbSet<Tour> Tours { get; set; } = null!;
+    public DbSet<TourCity> TourCities { get; set; } = null!;
+    public DbSet<Tourist> Tourists { get; set; } = null!;
     public DbSet<TouristTour> TouristTours { get; set; } = null!;
+    public DbSet<ExtraService> ExtraServices { get; set; } = null!;
+    public DbSet<HotelExtraService> HotelExtraServices { get; set; } = null!;
 
 
     public TourAgencyDbContext(DbContextOptions<TourAgencyDbContext> options) : base(options)
